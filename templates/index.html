@@ -1,0 +1,504 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{{.Hostname}} - KubeCite Storefront</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            /* Storefront Colors */
+            --primary: #4f46e5;
+            --primary-hover: #4338ca;
+            --bg-main: #f8fafc;
+            --surface: #ffffff;
+            --text-main: #0f172a;
+            --text-sub: #475569;
+            --border: #e2e8f0;
+            --success: #10b981;
+            
+            /* Debug Panel Colors */
+            --debug-bg: rgba(15, 23, 42, 0.95);
+            --debug-border: rgba(255, 255, 255, 0.1);
+            --debug-text: #f8fafc;
+            --debug-sub: #94a3b8;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: var(--bg-main);
+            color: var(--text-main);
+            min-height: 100vh;
+        }
+
+        /* --- Navbar --- */
+        nav {
+            background-color: var(--surface);
+            border-bottom: 1px solid var(--border);
+            padding: 1rem 2rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+
+        .logo {
+            font-weight: 700;
+            font-size: 1.5rem;
+            color: var(--primary);
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .logo-icon {
+            width: 32px;
+            height: 32px;
+            background: linear-gradient(135deg, var(--primary), #818cf8);
+            border-radius: 8px;
+            display: grid;
+            place-items: center;
+            color: white;
+            font-size: 1.2rem;
+        }
+
+        .search-bar {
+            flex: 1;
+            max-width: 500px;
+            margin: 0 2rem;
+        }
+
+        .search-bar input {
+            width: 100%;
+            padding: 0.75rem 1rem;
+            border: 1px solid var(--border);
+            border-radius: 9999px;
+            font-family: inherit;
+            outline: none;
+            transition: border-color 0.2s, box-shadow 0.2s;
+        }
+
+        .search-bar input:focus {
+            border-color: var(--primary);
+            box-shadow: 0 0 0 3px rgba(79, 70, 229, 0.1);
+        }
+
+        .nav-actions {
+            display: flex;
+            align-items: center;
+            gap: 1.5rem;
+        }
+
+        .cart {
+            position: relative;
+            cursor: pointer;
+            padding: 0.5rem;
+        }
+        
+        .cart-count {
+            position: absolute;
+            top: -2px;
+            right: -5px;
+            background-color: #ef4444;
+            color: white;
+            font-size: 0.7rem;
+            font-weight: 700;
+            width: 20px;
+            height: 20px;
+            border-radius: 50%;
+            display: grid;
+            place-items: center;
+        }
+
+        /* --- Hero Section --- */
+        .hero {
+            background: linear-gradient(135deg, #312e81, var(--primary));
+            color: white;
+            padding: 5rem 2rem;
+            text-align: center;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .hero::after {
+            content: '';
+            position: absolute;
+            top: 0; left: 0; right: 0; bottom: 0;
+            /* URL-encoded the SVG to avoid potential syntax confusion in some parsers */
+            background: url('data:image/svg+xml,%3Csvg%20width%3D%22100%22%20height%3D%22100%22%20viewBox%3D%220%200%20100%20100%22%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%3E%3Ccircle%20cx%3D%2250%22%20cy%3D%2250%22%20r%3D%221%22%20fill%3D%22rgba(255,255,255,0.2)%22%2F%3E%3C%2Fsvg%3E') repeat;
+            opacity: 0.5;
+        }
+
+        .hero-content {
+            position: relative;
+            z-index: 10;
+            max-width: 800px;
+            margin: 0 auto;
+        }
+
+        .hero h1 {
+            font-size: 3.5rem;
+            font-weight: 800;
+            margin-bottom: 1rem;
+            letter-spacing: -0.02em;
+        }
+
+        .hero p {
+            font-size: 1.25rem;
+            color: #e0e7ff;
+            margin-bottom: 2rem;
+        }
+
+        .btn {
+            background-color: white;
+            color: var(--primary);
+            padding: 0.75rem 2rem;
+            border-radius: 9999px;
+            font-weight: 600;
+            text-decoration: none;
+            display: inline-block;
+            transition: transform 0.2s, box-shadow 0.2s;
+            cursor: pointer;
+            border: none;
+        }
+
+        .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1);
+        }
+
+        /* --- Main Content --- */
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 4rem 2rem;
+        }
+
+        .section-header {
+            margin-bottom: 2rem;
+        }
+
+        .section-header h2 {
+            font-size: 2rem;
+            font-weight: 700;
+        }
+
+        .product-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+            gap: 2rem;
+        }
+
+        .product-card {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: 16px;
+            overflow: hidden;
+            transition: transform 0.2s, box-shadow 0.2s;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .product-card:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.1), 0 8px 10px -6px rgba(0, 0, 0, 0.1);
+        }
+
+        .product-image {
+            height: 200px;
+            position: relative;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        /* Classes to handle dynamic shapes and avoid inline style template logic */
+        .shape-circle { border-radius: 50%; }
+        .shape-rounded { border-radius: 12px; }
+
+        .product-tag {
+            position: absolute;
+            top: 1rem;
+            left: 1rem;
+            background: white;
+            color: var(--text-main);
+            padding: 0.25rem 0.75rem;
+            border-radius: 9999px;
+            font-size: 0.75rem;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        }
+
+        .product-info {
+            padding: 1.5rem;
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .product-category {
+            font-size: 0.8rem;
+            color: var(--text-sub);
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            margin-bottom: 0.5rem;
+        }
+
+        .product-name {
+            font-size: 1.2rem;
+            font-weight: 600;
+            margin-bottom: 0.5rem;
+        }
+
+        .product-footer {
+            margin-top: auto;
+            padding-top: 1rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .product-price {
+            font-size: 1.25rem;
+            font-weight: 700;
+            color: var(--primary);
+        }
+
+        .product-wait {
+            font-size: 0.8rem;
+            color: var(--success);
+            display: flex;
+            align-items: center;
+            gap: 0.25rem;
+        }
+
+        .btn-add {
+            background: var(--bg-main);
+            color: var(--primary);
+            border: 1px solid var(--primary);
+            padding: 0.5rem 1rem;
+            border-radius: 8px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .btn-add:hover {
+            background: var(--primary);
+            color: white;
+        }
+
+        /* --- Diagnostics Panel --- */
+        .diagnostics-panel {
+            position: fixed;
+            bottom: 2rem;
+            right: 2rem;
+            width: 380px;
+            background: var(--debug-bg);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            border: 1px solid var(--debug-border);
+            border-radius: 16px;
+            color: var(--debug-text);
+            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.5);
+            z-index: 1000;
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+            transition: transform 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+        }
+
+        .diagnostics-header {
+            padding: 1rem 1.5rem;
+            border-bottom: 1px solid var(--debug-border);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background: rgba(0,0,0,0.2);
+            cursor: pointer;
+        }
+
+        .diagnostics-header h3 {
+            font-size: 0.9rem;
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            letter-spacing: 0.05em;
+            text-transform: uppercase;
+        }
+
+        .blink {
+            width: 8px;
+            height: 8px;
+            background-color: var(--success);
+            border-radius: 50%;
+            display: inline-block;
+            box-shadow: 0 0 8px var(--success);
+            animation: pulse 2s infinite;
+        }
+
+        @keyframes pulse {
+            0% { opacity: 1; box-shadow: 0 0 8px var(--success); }
+            50% { opacity: 0.4; box-shadow: 0 0 2px var(--success); }
+            100% { opacity: 1; box-shadow: 0 0 8px var(--success); }
+        }
+
+        .diagnostics-body {
+            padding: 1rem 1.5rem;
+            max-height: 400px;
+            overflow-y: auto;
+        }
+
+        .diag-row {
+            margin-bottom: 0.75rem;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .diag-row:last-child {
+            margin-bottom: 0;
+        }
+
+        .diag-label {
+            font-size: 0.7rem;
+            color: var(--debug-sub);
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            margin-bottom: 0.2rem;
+        }
+
+        .diag-value {
+            font-size: 0.9rem;
+            font-family: monospace;
+            word-break: break-all;
+        }
+        
+        /* Toggle state for diagnostics */
+        .diagnostics-panel.minimized {
+            transform: translateY(calc(100% - 53px));
+        }
+
+        .toggle-icon {
+            font-size: 0.8rem;
+            transition: transform 0.3s;
+        }
+        
+        .minimized .toggle-icon {
+            transform: rotate(180deg);
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Navbar -->
+    <nav>
+        <div class="logo">
+            <div class="logo-icon">K</div>
+            KubeCite
+        </div>
+        <div class="search-bar">
+            <input type="text" placeholder="Search for charts, replicas, and more...">
+        </div>
+        <div class="nav-actions">
+            <span>Hi, Admin</span>
+            <div class="cart">
+                🛒 Cart
+                {{if gt .CartCount 0}}
+                <span class="cart-count">{{.CartCount}}</span>
+                {{end}}
+            </div>
+        </div>
+    </nav>
+
+    <!-- Hero Banner -->
+    <header class="hero">
+        <div class="hero-content">
+            <h1>{{.HeroTitle}}</h1>
+            <p>{{.HeroDesc}}</p>
+            <button class="btn">Shop the Sale</button>
+        </div>
+    </header>
+
+    <!-- Product Grid -->
+    <main class="container">
+        <div class="section-header">
+            <h2>Trending Infrastructure</h2>
+        </div>
+        <div class="product-grid">
+            {{range .Products}}
+            <div class="product-card">
+                <div class="product-image" style="background-color: {{.ImageColor}};">
+                    {{if .Tag}}
+                    <span class="product-tag">{{.Tag}}</span>
+                    {{end}}
+                    <!-- Abstract geometric shape to represent the product -->
+                    <div class="shape-{{if eq .Tag "New"}}circle{{else}}rounded{{end}}" style="width: 80px; height: 80px; background: rgba(255,255,255,0.2); backdrop-filter: blur(4px); border: 2px solid rgba(255,255,255,0.5);"></div>
+                </div>
+                <div class="product-info">
+                    <div class="product-category">{{.Category}} • {{.ID}}</div>
+                    <div class="product-name">{{.Name}}</div>
+                    <div class="product-wait">
+                        <span style="display:inline-block;width:6px;height:6px;background:var(--success);border-radius:50%;"></span>
+                        {{.WaitTime}}
+                    </div>
+                    <div class="product-footer">
+                        <div class="product-price">{{.Price}}</div>
+                        <button class="btn-add">Add +</button>
+                    </div>
+                </div>
+            </div>
+            {{end}}
+        </div>
+    </main>
+
+    <!-- Diagnostics Panel Overlay -->
+    <aside class="diagnostics-panel" id="diagPanel">
+        <div class="diagnostics-header" onclick="document.getElementById('diagPanel').classList.toggle('minimized')">
+            <h3><span class="blink"></span> Server Diagnostics</h3>
+            <span class="toggle-icon">▼</span>
+        </div>
+        <div class="diagnostics-body">
+            <div class="diag-row">
+                <span class="diag-label">Hostname / Pod ID</span>
+                <span class="diag-value" style="color: #60a5fa; font-weight: bold;">{{.Hostname}}</span>
+            </div>
+            <div class="diag-row">
+                <span class="diag-label">Node Name (Host)</span>
+                <span class="diag-value">{{.NodeName}}</span>
+            </div>
+            <div class="diag-row">
+                <span class="diag-label">Pod Internal IP</span>
+                <span class="diag-value" style="color: #34d399;">{{.PodIP}}</span>
+            </div>
+            <div class="diag-row">
+                <span class="diag-label">Runtime Specs</span>
+                <span class="diag-value">{{.GoVersion}} ({{.OSArch}})</span>
+            </div>
+            <div class="diag-row">
+                <span class="diag-label">Pod Uptime</span>
+                <span class="diag-value">{{.Uptime}}</span>
+            </div>
+            <div class="diag-row">
+                <span class="diag-label">Request Time</span>
+                <span class="diag-value" style="color: #f472b6;">{{.Time.Formatted}}</span>
+            </div>
+            <div class="diag-row" style="margin-top: 0.5rem; padding-top: 0.5rem; border-top: 1px solid rgba(255,255,255,0.1);">
+                <span class="diag-label">Incoming User-Agent</span>
+                <span class="diag-value" style="font-size: 0.75rem; color: #64748b;">{{.UserAgent}}</span>
+            </div>
+        </div>
+    </aside>
+
+</body>
+</html>
